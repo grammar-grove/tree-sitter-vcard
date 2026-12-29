@@ -10,10 +10,11 @@
 module.exports = grammar({
   name: "vcard",
 
-  extras: ($) => ["\r\n", "\n"],
+  // Line endings delimit properties; skipping one would extend an empty value.
+  extras: () => [],
 
   rules: {
-    source_file: ($) => seq(repeat(seq($.property, choice("\r\n", "\n"))), optional($.property)),
+    source_file: ($) => seq(repeat(seq(optional($.property), choice("\r\n", "\n"))), optional($.property)),
 
     _line_continuation: ($) => choice("\r\n ", "\n ", "\r\n\t", "\n\t"),
 
@@ -23,7 +24,7 @@ module.exports = grammar({
         $.property_name,
         repeat(seq(";", $.parameter)),
         ":",
-        seq($.property_value, repeat(seq(",", $.property_value))),
+        optional(seq($.property_value, repeat(seq(",", $.property_value)))),
       ),
 
     group: ($) => repeat1(choice(/[A-Za-z0-9-]/, $._line_continuation)),
